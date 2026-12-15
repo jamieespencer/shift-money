@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9cfdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shift money">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Shift money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7ee;--pink:#f9cfdc;--card:#ffffff;--ink:#5b2a3c;--mute:#9a6b7b;--line:#f6dfe6;--rose:#e0618c;--day:#f4a96a;--night:#9b6cc2;--cream:#fff1e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Jost,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.1;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.panel{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 0 var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pink);padding:calc(30px + env(safe-area-inset-top)) 0 34px;border-radius:0 0 40px 40px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff6 0 40%,transparent 41%) 0 0/36px 36px;opacity:.6;pointer-events:none}
+.brand{font-family:Jost,system-ui,sans-serif;font-size:15px;letter-spacing:.04em;font-weight:400;color:var(--rose);margin:0 0 4px}
+.top h1{font-size:clamp(34px,6.5vw,52px);font-weight:300}
+.top p{margin:6px 0 0;color:var(--mute)}
+.periods{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.periods button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--card);cursor:pointer;font-weight:500}
+.periods button[aria-pressed=true]{background:var(--rose);color:#fff}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:20px;position:relative;z-index:1}
+.big div{background:var(--card);border-radius:20px;padding:14px 18px}
+.big b{display:block;font-family:Jost,system-ui,sans-serif;font-size:clamp(26px,5vw,36px);font-weight:300;line-height:1.15}
+.big b.hot{color:var(--rose)}
+.big span{font-size:14px;color:var(--mute)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">shift money ♡</p>
+    <h1 id="headline">Let's count your tips</h1>
+    <p id="sub">Log a shift below to start tracking.</p>
+    <div class="periods" id="periods" role="group" aria-label="Time period">
+      <button data-p="week" aria-pressed="false">This week</button>
+      <button data-p="month" aria-pressed="true">This month</button>
+      <button data-p="year" aria-pressed="false">This year</button>
+      <button data-p="all" aria-pressed="false">All time</button>
+    </div>
+    <div class="big" id="big"></div>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 0 calc(48px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,370px) minmax(0,1fr);align-items:start}.main>.panel{position:sticky;top:16px}}
+.panel h2{font-size:24px;margin-bottom:14px}
+form label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+form label small{font-weight:400;color:var(--mute)}
+form input{width:100%;min-height:46px;font-size:16px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--cream)}
+form input:focus{border-color:var(--rose)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cream);padding:5px;border-radius:20px}
+.seg button{min-height:44px;border:0;border-radius:16px;background:transparent;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--rose);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.go{flex:1;min-height:50px;border:0;border-radius:25px;background:var(--rose);color:#fff;font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #c24a73}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #c24a73}
+.ghost{min-height:50px;padding:0 18px;border:2px solid var(--line);border-radius:25px;background:transparent;cursor:pointer;font-weight:500}
+.msg{min-height:22px;font-size:14px;color:var(--mute);margin-top:8px}
+.rate{font-size:14px;color:var(--rose);margin-top:8px;min-height:20px}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:12px;color:#fff;vertical-align:1px}
+.cut{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.cut input{width:auto;min-height:40px;padding:4px 10px}
+</style>
+<div class="wrap main">
+  <section class="panel" aria-labelledby="fh">
+    <h2 id="fh">Log a shift</h2>
+    <form id="f" autocomplete="off">
+      <div class="seg" role="group" aria-label="Shift type">
+        <button type="button" data-t="serve" aria-pressed="true">Serve</button>
+        <button type="button" data-t="bar" aria-pressed="false">Bar</button>
+      </div>
+      <label for="d">Date</label>
+      <input id="d" type="date" required>
+      <div class="two">
+        <div><label for="st">Start</label><input id="st" type="time" required></div>
+        <div><label for="en">End</label><input id="en" type="time" required></div>
+      </div>
+      <div class="two">
+        <div><label for="m">Take-home $</label><input id="m" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="0.00"></div>
+        <div><label for="h">Hours <small>auto</small></label><input id="h" type="number" inputmode="decimal" step="0.05" min="0" required placeholder="0"></div>
+      </div>
+      <label for="s">Sales $ <small>optional</small></label>
+      <input id="s" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Leave blank if you don't know">
+      <label for="n">Note <small>optional</small></label>
+      <input id="n" type="text" maxlength="80" placeholder="e.g. patio, private party">
+      <div class="rate" id="live"></div>
+      <div class="acts">
+        <button class="go" id="save" type="submit">Add shift ♡</button>
+        <button class="ghost" id="cancel" type="button" hidden>Cancel</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="cut"><label for="cut" style="margin:0">Count as a night shift if it starts at or after</label><input id="cut" type="time"></div>
+    </form>
+  </section>
+
+  <div>
+<style>
+.vs h2{font-size:24px;margin-bottom:4px}
+.vs .lead{color:var(--mute);margin:0 0 14px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+.side{border-radius:20px;padding:16px 18px;background:var(--cream)}
+.side h3{font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.side .hr{font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:34px;line-height:1.1}
+.side .hr small{font-size:15px;color:var(--mute);font-family:Jost,system-ui,sans-serif}
+.side dl{display:grid;grid-template-columns:auto auto;margin:10px 0 0;gap:3px 12px}
+.side dt{color:var(--mute);font-size:15px}.side dd{margin:0;text-align:end}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.split{margin-top:18px}
+</style>
+<style>
+.cal{margin-bottom:26px}
+.calhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.calhead h2{flex:1;margin:0!important}
+.calhead h2 small{display:block;font-size:15px;color:var(--rose);font-weight:400;letter-spacing:0}
+.nav{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:20px;cursor:pointer;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{font-size:12px;color:var(--mute);text-align:center;padding-bottom:2px}
+.day{aspect-ratio:1/1.05;border:0;border-radius:14px;background:var(--cream);padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;font-weight:300;position:relative}
+.day.out{visibility:hidden}
+.day .n{font-size:13px;color:var(--mute)}
+.day .v{font-size:clamp(10px,2.4vw,14px);font-weight:400;color:var(--ink);white-space:nowrap}
+.day .dots{display:flex;gap:3px;height:6px}.day .dots i{width:6px;height:6px;border-radius:50%}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--rose)}
+.day.sel{outline:2px solid var(--ink);outline-offset:1px}
+.daydetail{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--cream);font-size:15px;min-height:52px}
+.daydetail button{margin-top:8px;min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--rose);background:transparent;color:var(--rose);cursor:pointer;font-weight:500}
+</style>
+    <section class="panel cal" aria-labelledby="ch">
+      <div class="calhead">
+        <button class="nav" id="prev" aria-label="Previous month">‹</button>
+        <h2 id="ch">Month</h2>
+        <button class="nav" id="next" aria-label="Next month">›</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--day)"></i>Day</span><span><i class="dot" style="background:var(--night)"></i>Night</span><span>deeper pink = bigger day ♡</span></div>
+      <div class="daydetail" id="dd">Tap a day to see its shifts.</div>
+    </section>
+
+    <section class="panel vs" aria-labelledby="vh">
+      <h2 id="vh">Day vs night</h2>
+      <p class="lead" id="vlead">Add start and end times to compare.</p>
+      <div class="pair" id="dn"></div>
+      <h2 class="split" style="font-size:20px;margin-bottom:12px">Serve vs bar</h2>
+      <div class="pair" id="sb"></div>
+    </section>
+
+<style>
+.best{margin-top:26px}
+.best h2{font-size:24px;margin-bottom:4px}
+.best .lead{color:var(--mute);margin:0 0 14px}
+.top3{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.top3 li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--cream);border-radius:16px;padding:10px 14px}
+.top3 .rk{font-size:22px;font-weight:300;color:var(--rose);text-align:center}
+.top3 .sm{font-size:14px;color:var(--mute)}
+.top3 .am{font-size:19px;font-weight:400}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin-top:16px}
+.recs div{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.recs b{display:block;font-size:24px;font-weight:300}
+.recs span{font-size:13px;color:var(--mute)}
+</style>
+    <section class="panel best" aria-labelledby="bh">
+      <h2 id="bh">Best shifts ♡</h2>
+      <p class="lead" id="blead"></p>
+      <ol class="top3" id="top3"></ol>
+      <h3 style="font-weight:400;font-size:18px;margin:20px 0 0">All-time records</h3>
+      <div class="recs" id="recs"></div>
+    </section>
+
+<style>
+.weeks{margin-top:26px}
+.weeks h2{font-size:24px;margin-bottom:12px}
+.wk{display:grid;grid-template-columns:70px minmax(0,1fr) 72px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.wk .tr{height:24px;background:var(--cream);border-radius:12px;overflow:hidden;display:flex}
+.wk .tr i{display:block;height:100%}
+.wk b{text-align:end;font-family:Jost,system-ui,sans-serif;font-weight:500}
+.legend{font-size:13px;color:var(--mute);margin-top:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+</style>
+    <section class="panel weeks" aria-labelledby="wh">
+      <h2 id="wh">Last 8 weeks</h2>
+      <div id="weeks"></div>
+    </section>
+
+<style>
+.log{margin-top:26px}
+.log h2{font-size:24px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:2px dashed var(--line)}
+.row .when{font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:17px;margin-inline-end:6px}
+.row .meta{font-size:14px;color:var(--mute)}
+.row .amt{text-align:end;font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:20px;color:var(--rose)}
+.row .btns{grid-column:1/-1;display:flex;gap:8px}
+.row .btns button{min-height:40px;padding:0 16px;border:2px solid var(--line);border-radius:20px;background:transparent;font-size:14px;cursor:pointer;font-weight:500}
+.row .btns button.warn{border-color:var(--rose);color:var(--rose)}
+.empty{color:var(--mute);padding:14px 0}
+</style>
+    <section class="panel log" aria-labelledby="lh">
+      <h2 id="lh">Shifts</h2>
+      <div id="list"></div>
+    </section>
+
+<style>
+.bk{margin-top:26px}
+.bk h2{font-size:24px;margin-bottom:4px}
+.bk p{color:var(--mute);margin:0 0 14px}
+.bkb{display:flex;gap:10px;flex-wrap:wrap}
+.bkb button,.bkb label{min-height:46px;padding:0 20px;border-radius:23px;border:1.5px solid var(--rose);background:transparent;color:var(--rose);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;font-size:15px}
+.bkb .fill{background:var(--rose);color:#fff}
+#bmsg{margin-top:10px;font-size:14px;color:var(--mute);min-height:20px}
+</style>
+    <section class="panel bk" aria-labelledby="bkh">
+      <h2 id="bkh">Backup</h2>
+      <p>Your shifts are saved on this phone. Download a backup every so often (it opens in Excel, Numbers or Google Sheets), and if you change phones, restore it there. Shifts already here won't be doubled.</p>
+      <div class="bkb">
+        <button class="fill" id="dl">Download backup</button>
+        <button id="cp">Copy as spreadsheet</button>
+        <label for="imp">Restore from backup<input id="imp" type="file" accept=".csv,text/csv" hidden></label>
+      </div>
+      <div id="bmsg" role="status"></div>
+    </section>
+  </div>
+</div>
+
+<script type="application/json" id="data">{"cut":"16:00","shifts":[]}</script>
+<script>
+{
+const C={serve:'var(--rose)',bar:'#c98a6b',day:'var(--day)',night:'var(--night)'};
+let shifts=[],cut='16:00';
+try{const raw=JSON.parse(document.getElementById('data').textContent);if(Array.isArray(raw))shifts=raw;else{shifts=raw.shifts||[];cut=raw.cut||'16:00'}}catch(e){}
+let period='month',type='serve',editing=null,armed=null,hTouched=false;
+try{const ls=JSON.parse(localStorage.getItem('shiftmoney')||'null');if(ls){shifts=ls.shifts||[];cut=ls.cut||cut}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=v=>'$'+Math.round(v).toLocaleString('en-CA');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x};
+const nice=s=>parse(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+const hrs=h=>(Math.round(h*100)/100)+' h';
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const clock=t=>{let[a,b]=t.split(':').map(Number);const ap=a>=12?'pm':'am';a=a%12||12;return a+(b?':'+pad(b):'')+ap};
+const span=(a,b)=>{let d=mins(b)-mins(a);if(d<=0)d+=1440;return d/60};
+const when=s=>s.st?(mins(s.st)>=mins(cut)?'night':'day'):null;
+
+function inPeriod(s){
+  const d=parse(s.d),now=new Date();
+  if(period==='week')return d>=monday(now);
+  if(period==='month')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+  if(period==='year')return d.getFullYear()===now.getFullYear();
+  return true;
+}
+function sum(arr){
+  const m=arr.reduce((a,s)=>a+s.m,0),h=arr.reduce((a,s)=>a+s.h,0);
+  const ws=arr.filter(s=>s.s>0),sales=ws.reduce((a,s)=>a+s.s,0);
+  return{n:arr.length,m,h,rate:h?m/h:0,pct:sales?ws.reduce((a,s)=>a+s.m,0)/sales*100:null,sales};
+}
+const names={week:'this week',month:'this month',year:'this year',all:'all time'};
+function card(title,color,a,extra){
+  const rows=[['Shifts',a.n],['Take-home',money(a.m)],['Hours',hrs(a.h)],['Per shift',a.n?money(a.m/a.n):'–']];
+  if(a.pct!=null)rows.push(['Of sales',a.pct.toFixed(1)+'%']);
+  return `<div class="side"><h3><span class="dot" style="background:${color}"></span>${title}</h3><div class="hr">${a.n?money(a.rate):'–'} <small>/ hour</small></div>${extra||''}<dl>${rows.map(([x,y])=>`<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl></div>`;
+}
+
+function render(){
+  const cur=shifts.filter(inPeriod),t=sum(cur);
+  $('headline').textContent=t.n?money(t.m)+' '+names[period]:"Let's count your tips";
+  $('sub').textContent=t.n?`${t.n} shift${t.n>1?'s':''}, ${hrs(t.h)} worked, about ${money(t.rate)} an hour.`:(shifts.length?'No shifts logged '+names[period]+'.':'Log a shift below to start tracking.');
+  $('big').innerHTML=[[money(t.m),'take-home',1],[t.n?money(t.rate):'–','per hour',0],[hrs(t.h),'hours worked',0],[String(t.n),'shifts',0]]
+    .map(([v,l,h])=>`<div><b class="${h?'hot':''}">${v}</b><span>${l}</span></div>`).join('');
+  const D=sum(cur.filter(s=>when(s)==='day')),N=sum(cur.filter(s=>when(s)==='night'));
+  $('dn').innerHTML=card('Day','var(--day)',D,'')+card('Night','var(--night)',N,'');
+  let lead=`Night = starts at ${clock(cut)} or later.`;
+  if(D.n&&N.n&&D.rate!==N.rate){const hi=N.rate>D.rate?'Nights':'Days',diff=Math.abs(N.rate-D.rate);lead=`${hi} pay ${money(diff)} more an hour ${names[period]}. `+lead}
+  const nt=cur.filter(s=>!s.st).length;if(nt)lead+=` (${nt} shift${nt>1?'s':''} without times not counted here.)`;
+  $('vlead').textContent=lead;
+  $('sb').innerHTML=card('Serve',C.serve,sum(cur.filter(s=>s.t==='serve')))+card('Bar',C.bar,sum(cur.filter(s=>s.t==='bar')));
+  renderCal();
+  // best
+  const rate=s=>s.h?s.m/s.h:0;
+  const top=[...cur].sort((a,b)=>b.m-a.m).slice(0,3);
+  $('blead').textContent=top.length?'Your top shifts '+names[period]+'.':'Your top shifts will show here.';
+  $('top3').innerHTML=top.map((s,i)=>{const w=when(s);return `<li><span class="rk">${i+1}</span><div>${nice(s.d)} · ${s.t==='serve'?'Serve':'Bar'}${w?' · '+(w==='day'?'Day':'Night'):''}<div class="sm">${s.st?clock(s.st)+'–'+clock(s.en)+' · ':''}${hrs(s.h)} · ${money(rate(s))}/h</div></div><span class="am">${money(s.m)}</span></li>`}).join('');
+  if(shifts.length){
+    const bs=shifts.reduce((a,s)=>s.m>a.m?s:a),br=shifts.reduce((a,s)=>rate(s)>rate(a)?s:a);
+    const dd={},ww={};shifts.forEach(s=>{dd[s.d]=(dd[s.d]||0)+s.m;const k=ymd(monday(parse(s.d)));ww[k]=(ww[k]||0)+s.m});
+    const bd=Object.entries(dd).sort((a,b)=>b[1]-a[1])[0],bw=Object.entries(ww).sort((a,b)=>b[1]-a[1])[0];
+    $('recs').innerHTML=[[money(bs.m),'Biggest shift · '+nice(bs.d)],[money(rate(br)),'Best hourly · '+nice(br.d)],[money(bd[1]),'Best day · '+nice(bd[0])],[money(bw[1]),'Best week · from '+parse(bw[0]).toLocaleDateString('en-CA',{month:'short',day:'numeric'})]]
+      .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  }else $('recs').innerHTML='';
+  // weeks
+  const start=monday(new Date()),wk=[];
+  for(let i=7;i>=0;i--){const a=new Date(start);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);
+    const ss=shifts.filter(s=>{const d=parse(s.d);return d>=a&&d<b});
+    wk.push({a,dy:sum(ss.filter(s=>when(s)!=='night')).m,nt:sum(ss.filter(s=>when(s)==='night')).m});}
+  const max=Math.max(1,...wk.map(w=>w.dy+w.nt));
+  $('weeks').innerHTML=wk.map(w=>`<div class="wk"><span>${w.a.toLocaleDateString('en-CA',{month:'short',day:'numeric'})}</span><div class="tr"><i style="width:${w.dy/max*100}%;background:var(--day)"></i><i style="width:${w.nt/max*100}%;background:var(--night)"></i></div><b>${w.dy+w.nt?money0(w.dy+w.nt):'–'}</b></div>`).join('')+
+    `<div class="legend"><span><i class="dot" style="background:var(--day)"></i>Day</span><span><i class="dot" style="background:var(--night)"></i>Night</span><span>weeks start Monday</span></div>`;
+  // list
+  const sorted=[...cur].sort((a,b)=>b.d.localeCompare(a.d)||(b.st||'').localeCompare(a.st||'')||b.id-a.id);
+  $('lh').textContent='Shifts '+names[period];
+  $('list').innerHTML=sorted.length?sorted.map(s=>{
+    const w=when(s),bits=[];
+    if(s.st)bits.push(clock(s.st)+'–'+clock(s.en));
+    bits.push(hrs(s.h),money(s.h?s.m/s.h:0)+'/h');
+    if(s.s>0)bits.push('sales '+money0(s.s)+' ('+(s.m/s.s*100).toFixed(1)+'%)');
+    if(s.n)bits.push(esc(s.n));
+    return `<div class="row"><div><span class="when">${nice(s.d)}</span><span class="pill" style="background:${C[s.t]}">${s.t==='serve'?'Serve':'Bar'}</span> ${w?`<span class="pill" style="background:${C[w]}">${w==='day'?'Day':'Night'}</span>`:''}<div class="meta">${bits.join(' · ')}</div></div><div class="amt">${money(s.m)}</div>
+    <div class="btns"><button data-e="${s.id}">Edit</button><button data-x="${s.id}" class="${armed===s.id?'warn':''}">${armed===s.id?'Tap again to delete':'Delete'}</button></div></div>`;
+  }).join(''):`<div class="empty">Nothing logged ${names[period]} yet ♡</div>`;
+  live();
+}
+
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),sel=null;
+function renderCal(){
+  const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),lead=(first.getDay()+6)%7,today=ymd(new Date());
+  const ms=shifts.filter(s=>{const d=parse(s.d);return d.getFullYear()===calY&&d.getMonth()===calM});
+  const by={};ms.forEach(s=>(by[s.d]=by[s.d]||[]).push(s));
+  const tot=ms.reduce((a,s)=>a+s.m,0),max=Math.max(1,...Object.values(by).map(a=>a.reduce((x,s)=>x+s.m,0)));
+  $('ch').innerHTML=esc(first.toLocaleDateString('en-CA',{month:'long',year:'numeric'}))+`<small>${ms.length?money(tot)+' · '+ms.length+' shift'+(ms.length>1?'s':''):'nothing logged yet'}</small>`;
+  let h=['M','T','W','T','F','S','S'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<lead;i++)h+='<div class="day out"></div>';
+  for(let d=1;d<=days;d++){
+    const k=calY+'-'+pad(calM+1)+'-'+pad(d),a=by[k]||[],v=a.reduce((x,s)=>x+s.m,0);
+    const bg=v?`color-mix(in srgb,#f2a3bd ${Math.round(25+75*v/max)}%,#fff1e0)`:'';
+    const dots=[...new Set(a.map(when).filter(Boolean))].map(w=>`<i style="background:var(--${w})"></i>`).join('');
+    h+=`<button class="day${k===today?' today':''}${k===sel?' sel':''}" data-k="${k}" style="${bg?'background:'+bg:''}" aria-label="${d}${v?', '+money(v):''}"><span class="n">${d}</span><span class="v">${v?money0(v):''}</span><span class="dots">${dots}</span></button>`;
+  }
+  $('grid').innerHTML=h;
+  if(sel&&sel.startsWith(calY+'-'+pad(calM+1))){
+    const a=(by[sel]||[]);
+    $('dd').innerHTML=`<b style="font-weight:500">${nice(sel)}</b> — `+(a.length?a.map(s=>`${s.t==='serve'?'Serve':'Bar'}${s.st?' '+clock(s.st)+'–'+clock(s.en):''}: ${money(s.m)}`).join(' · '):'no shifts')+`<br><button id="logday">Log a shift on this day ♡</button>`;
+  }else $('dd').textContent='Tap a day to see its shifts.';
+}
+function setType(t){type=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+function autoHours(){if(!hTouched&&$('st').value&&$('en').value)$('h').value=Math.round(span($('st').value,$('en').value)*100)/100;live()}
+function live(){
+  const m=parseFloat($('m').value),h=parseFloat($('h').value),s=parseFloat($('s').value),out=[];
+  if($('st').value)out.push(mins($('st').value)>=mins(cut)?'☾ night shift':'☀ day shift');
+  if(m>0&&h>0)out.push(money(m/h)+' an hour');if(m>0&&s>0)out.push((m/s*100).toFixed(1)+'% of sales');
+  $('live').textContent=out.join(' · ');
+}
+function resetForm(){
+  editing=null;hTouched=false;const keepT=type;$('f').reset();setType(keepT);$('d').value=ymd(new Date());$('cut').value=cut;
+  $('save').textContent='Add shift ♡';$('cancel').hidden=true;$('fh').textContent='Log a shift';live();
+}
+
+function save(msg){
+  try{localStorage.setItem('shiftmoney',JSON.stringify({cut,shifts}));$('msg').textContent=msg}
+  catch(e){$('msg').textContent='Couldn\'t save on this phone. Download a backup!'}
+}
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const m=parseFloat($('m').value),h=parseFloat($('h').value),sv=$('s').value.trim();
+  if(!$('d').value||!$('st').value||!$('en').value||!(m>=0)||!(h>0)){$('msg').textContent='Add a date, start and end times, take-home and hours.';return}
+  const rec={id:editing??Date.now(),d:$('d').value,t:type,st:$('st').value,en:$('en').value,m,h,s:sv?parseFloat(sv):null,n:$('n').value.trim()};
+  const was=editing!=null;
+  if(was)shifts=shifts.map(s=>s.id===editing?rec:s);else shifts.push(rec);
+  resetForm();render();
+  save(was?'Shift updated ♡':'Added '+money(rec.m)+' ♡');
+});
+$('cancel').addEventListener('click',resetForm);
+['st','en'].forEach(id=>$(id).addEventListener('input',autoHours));
+$('h').addEventListener('input',()=>{hTouched=$('h').value!=='';live()});
+['m','s'].forEach(id=>$(id).addEventListener('input',live));
+$('cut').addEventListener('change',()=>{if(!$('cut').value)return;cut=$('cut').value;render();save('Night shifts now start at '+clock(cut)+'.')});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
+$('periods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;period=b.dataset.p;
+  document.querySelectorAll('#periods button').forEach(x=>x.setAttribute('aria-pressed',x===b));armed=null;render()});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e){const s=shifts.find(x=>x.id==b.dataset.e);if(!s)return;editing=s.id;hTouched=true;
+    $('d').value=s.d;setType(s.t);$('st').value=s.st||'';$('en').value=s.en||'';$('m').value=s.m;$('h').value=s.h;$('s').value=s.s??'';$('n').value=s.n||'';
+    $('save').textContent='Save changes';$('cancel').hidden=false;$('fh').textContent='Edit shift';live();
+    $('f').scrollIntoView({behavior:'smooth',block:'start'});$('m').focus({preventScroll:true});}
+  if(b.dataset.x){const id=Number(b.dataset.x);
+    if(armed===id){shifts=shifts.filter(s=>s.id!==id);armed=null;render();save('Shift deleted.');}
+    else{armed=id;render();}}
+});
+
+$('prev').addEventListener('click',()=>{calM--;if(calM<0){calM=11;calY--}renderCal()});
+$('next').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++}renderCal()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.day[data-k]');if(!b)return;sel=b.dataset.k;renderCal()});
+$('dd').addEventListener('click',e=>{if(e.target.id!=='logday')return;resetForm();$('d').value=sel;$('f').scrollIntoView({behavior:'smooth',block:'start'});$('st').focus({preventScroll:true})});
+// backup
+const COLS=['id','date','type','start','end','hours','take_home','sales','note','day_or_night'];
+const q=v=>{v=v==null?'':String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function table(sep){
+  const rows=[...shifts].sort((a,b)=>a.d.localeCompare(b.d)).map(s=>[s.id,s.d,s.t,s.st||'',s.en||'',s.h,s.m,s.s??'',s.n||'',when(s)||'']);
+  return [COLS,...rows].map(r=>r.map(v=>sep===','?q(v):String(v).replace(/[\t\n]/g,' ')).join(sep)).join('\n');
+}
+function parseCSV(t){const out=[];let row=[],f='',i=0,inq=false;
+  for(;i<t.length;i++){const c=t[i];
+    if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else inq=false}else f+=c}
+    else if(c==='"')inq=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+$('dl').addEventListener('click',async()=>{
+  const name='shift-money-'+ymd(new Date())+'.csv',blob=new Blob([table(',')],{type:'text/csv'});
+  try{const file=new File([blob],name,{type:'text/csv'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Shift money backup'});$('bmsg').textContent='Backup ready ♡ Save it to Files or send it to yourself.';return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(l.href),4000);$('bmsg').textContent='Backup downloaded ♡';
+});
+$('cp').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(table('\t'));$('bmsg').textContent='Copied! Paste it into Google Sheets, Numbers or Notes.'}
+  catch(e){$('bmsg').textContent='Couldn\'t copy here, so try Download.'}
+});
+$('imp').addEventListener('change',async()=>{
+  const file=$('imp').files[0];if(!file)return;
+  try{
+    const rows=parseCSV(await file.text()).filter(r=>r.length>1),head=rows.shift().map(h=>h.trim()),ix=k=>head.indexOf(k);
+    if(ix('date')<0||ix('take_home')<0)throw 0;
+    const have=new Set(shifts.map(s=>String(s.id)));let added=0;
+    rows.forEach(r=>{const g=k=>(r[ix(k)]||'').trim();const id=Number(g('id'))||Date.now()+added;
+      if(have.has(String(id))||!/^\d{4}-\d\d-\d\d$/.test(g('date')))return;
+      shifts.push({id,d:g('date'),t:g('type')==='bar'?'bar':'serve',st:g('start')||undefined,en:g('end')||undefined,h:parseFloat(g('hours'))||0,m:parseFloat(g('take_home'))||0,s:g('sales')?parseFloat(g('sales')):null,n:g('note')});added++});
+    $('imp').value='';
+    if(!added){$('bmsg').textContent='Nothing new in that file. Those shifts are already here.';return}
+    render();save('Restored '+added+' shift'+(added>1?'s':'')+' ♡');$('bmsg').textContent='Restored '+added+' shift'+(added>1?'s':'')+' ♡';
+  }catch(e){$('bmsg').textContent='That doesn\'t look like a Shift money backup file.'}
+});
+
+resetForm();render();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
