@@ -441,7 +441,19 @@ $('imp').addEventListener('change',async()=>{
   }catch(e){$('bmsg').textContent='That doesn\'t look like a Shift money backup file.'}
 });
 
+let added0=0;
+if(location.hash.startsWith('#add=')){
+  try{const b=location.hash.slice(5).replace(/-/g,'+').replace(/_/g,'/');
+    const txt=new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
+    const d=JSON.parse(txt),have=new Set(shifts.map(s=>String(s.id)));
+    if(d.cut)cut=d.cut;
+    (d.shifts||[]).forEach(s=>{if(s&&s.d&&!have.has(String(s.id))){shifts.push(s);added0++}});
+    localStorage.setItem('shiftmoney',JSON.stringify({cut,shifts}));
+  }catch(e){}
+  history.replaceState(null,'',location.pathname);
+}
 resetForm();render();
+if(added0)$('msg').textContent='Added '+added0+' shift'+(added0>1?'s':'')+' ♡';
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
